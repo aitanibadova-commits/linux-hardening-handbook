@@ -1,0 +1,41 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: ShellCheck
+        run: shellcheck -S warning audit.sh
+
+  validate-configs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -q && sudo apt-get install -y -q nftables openssh-server
+      - name: nftables ruleset
+        run: sudo nft -c -f configs/nftables.conf
+      - name: sshd drop-in
+        run: |
+          sudo ssh-keygen -q -t ed25519 -N '' -f /tmp/hostkey
+          { echo "HostKey /tmp/hostkey"; sed 's/\s*#.*//' configs/sshd_config.d/10-hardening.conf; } > /tmp/sshd_test.conf
+          sudo mkdir -p /run/sshd
+          sudo sshd -t -f /tmp/sshd_test.conf
+      - name: sysctl keys exist on this kernel
+        run: |
+          grep -Ev '^\s*(#|$)' configs/sysctl.d/90-hardening.conf | cut -d= -f1 | while read -r key; do
+            sysctl -n "$key" > /dev/null || { echo "unknown key: $key"; exit 1; }
+          done
+
+  audit-runs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run the audit as root and as a normal user
+        run: |
+          sudo ./audit.sh --no-color || true
+          ./audit.sh --no-color --quiet || true

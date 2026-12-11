@@ -1,0 +1,30 @@
+# /etc/fail2ban/jail.local
+# sudo systemctl restart fail2ban && sudo fail2ban-client status sshd
+
+[DEFAULT]
+backend   = systemd
+banaction = nftables-multiport
+bantime   = 1h
+findtime  = 10m
+maxretry  = 5
+# repeat offenders get longer bans: 1h, 2h, 4h ... up to a week
+bantime.increment = true
+bantime.maxtime   = 1w
+ignoreip  = 127.0.0.1/8 ::1
+
+[sshd]
+enabled  = true
+mode     = aggressive        # also counts pre-auth probes and invalid users
+
+[recidive]
+enabled  = true
+bantime  = 1w
+findtime = 1d
+maxretry = 3
+
+# Uncomment for nginx:
+# [nginx-http-auth]
+# enabled = true
+# [nginx-botsearch]
+# enabled  = true
+# logpath  = /var/log/nginx/access.log

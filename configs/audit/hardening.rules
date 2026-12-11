@@ -1,0 +1,43 @@
+## /etc/audit/rules.d/hardening.rules
+## sudo augenrules --load && sudo auditctl -l
+## Search later with keys, e.g.:  ausearch -k identity -i   ·   aureport -k
+
+## start fresh, keep up under load
+-D
+-b 8192
+-f 1
+
+## identity and authentication
+-w /etc/passwd -p wa -k identity
+-w /etc/shadow -p wa -k identity
+-w /etc/group -p wa -k identity
+-w /etc/gshadow -p wa -k identity
+-w /etc/sudoers -p wa -k sudoers
+-w /etc/sudoers.d/ -p wa -k sudoers
+-w /etc/pam.d/ -p wa -k pam
+
+## SSH configuration and authorized keys
+-w /etc/ssh/sshd_config -p wa -k sshd
+-w /etc/ssh/sshd_config.d/ -p wa -k sshd
+-w /root/.ssh/ -p wa -k root_ssh
+
+## persistence locations
+-w /etc/crontab -p wa -k cron
+-w /etc/cron.d/ -p wa -k cron
+-w /var/spool/cron/ -p wa -k cron
+-w /etc/systemd/system/ -p wa -k systemd
+-w /etc/ld.so.preload -p wa -k preload
+
+## every command run as root by a logged-in user (auid set, euid 0)
+-a always,exit -F arch=b64 -S execve -F euid=0 -F auid>=1000 -F auid!=unset -k root_cmd
+-a always,exit -F arch=b32 -S execve -F euid=0 -F auid>=1000 -F auid!=unset -k root_cmd
+
+## kernel modules
+-a always,exit -F arch=b64 -S init_module,finit_module,delete_module -k modules
+
+## time changes (log timestamps are evidence)
+-a always,exit -F arch=b64 -S adjtimex,settimeofday,clock_settime -k time
+
+## make the rules immutable until reboot (an attacker with root cannot silently disable them)
+## enable once you are happy with the rules:
+# -e 2
