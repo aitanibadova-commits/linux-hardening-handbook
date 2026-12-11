@@ -140,13 +140,13 @@ fi
 section "5. Kernel (sysctl)"
 check_sysctl() {
     local key=$1 want=$2 why=$3 have
-    have=$(sysctl -n "$key" 2>/dev/null) || { skip "$key (not available on this kernel)"; return; }
+    have=$(sysctl -n "$key" 2>/dev/null) || { skip "$key (not available on this kernel, or needs root)"; return; }
     if [[ "$have" -ge "$want" ]] 2>/dev/null; then pass "$key = $have"
     else warn "$key = $have (want $want)" "$why"; fi
 }
 check_sysctl_eq() {
     local key=$1 want=$2 why=$3 have
-    have=$(sysctl -n "$key" 2>/dev/null) || { skip "$key (not available on this kernel)"; return; }
+    have=$(sysctl -n "$key" 2>/dev/null) || { skip "$key (not available on this kernel, or needs root)"; return; }
     if [[ "$have" == "$want" ]]; then pass "$key = $have"
     else warn "$key = $have (want $want)" "$why"; fi
 }

@@ -28,7 +28,7 @@ jobs:
       - name: sysctl keys exist on this kernel
         run: |
           grep -Ev '^\s*(#|$)' configs/sysctl.d/90-hardening.conf | cut -d= -f1 | while read -r key; do
-            sysctl -n "$key" > /dev/null || { echo "unknown key: $key"; exit 1; }
+            sudo sysctl -n "$key" > /dev/null || { echo "unknown key: $key"; exit 1; }
           done
 
   audit-runs:
