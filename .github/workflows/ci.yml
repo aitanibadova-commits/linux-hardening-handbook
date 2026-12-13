@@ -8,14 +8,14 @@ jobs:
   lint:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: ShellCheck
         run: shellcheck -S warning audit.sh
 
   validate-configs:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: sudo apt-get update -q && sudo apt-get install -y -q nftables openssh-server
       - name: nftables ruleset
         run: sudo nft -c -f configs/nftables.conf
@@ -34,7 +34,7 @@ jobs:
   audit-runs:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Run the audit as root and as a normal user
         run: |
           sudo ./audit.sh --no-color || true
